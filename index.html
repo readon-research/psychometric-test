@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ReadOn — Psychometric Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy:   #0A1628;
+    --blue:   #1A3C6E;
+    --accent: #E8813A;
+    --light:  #F4F7FC;
+    --white:  #FFFFFF;
+    --gray:   #6B7280;
+    --lgray:  #E2E8F2;
+    --text:   #1C2B3A;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--navy); color: var(--text); min-height: 100vh; }
+
+  .site-header { background: var(--navy); padding: 28px 40px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; border-bottom: 3px solid var(--accent); }
+  .logo { display: flex; flex-direction: column; gap: 2px; }
+  .logo-name { font-family: 'DM Serif Display', serif; font-size: 1.8rem; color: var(--white); letter-spacing: -0.5px; }
+  .progress-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .progress-label { font-size: 0.72rem; color: #A8B8CC; letter-spacing: 0.06em; text-transform: uppercase; }
+  .progress-bar { width: 200px; height: 4px; background: rgba(255,255,255,0.12); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s ease; width: 0%; }
+
+  .hero { background: var(--navy); padding: 60px 40px 50px; text-align: center; }
+  .hero-tag { display: inline-block; background: rgba(232,129,58,0.15); color: var(--accent); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; padding: 5px 14px; border-radius: 20px; margin-bottom: 20px; border: 1px solid rgba(232,129,58,0.3); }
+  .hero h1 { font-family: 'DM Serif Display', serif; font-size: clamp(2rem, 5vw, 3.2rem); color: var(--white); line-height: 1.15; margin-bottom: 14px; }
+  .hero p  { color: #A8B8CC; font-size: 1rem; max-width: 520px; margin: 0 auto 32px; line-height: 1.7; }
+  .meta-pills { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+  .pill { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: #C8D8E8; font-size: 0.8rem; padding: 6px 16px; border-radius: 20px; display: flex; align-items: center; gap: 6px; }
+  .pill span { color: var(--accent); font-weight: 600; }
+
+  .canvas { max-width: 780px; margin: 0 auto; padding: 0 24px 80px; }
+
+  .info-card { background: var(--white); border-radius: 12px; padding: 32px; margin-bottom: 32px; box-shadow: 0 4px 24px rgba(0,0,0,0.18); }
+  .info-card h2 { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 20px; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .info-grid .full { grid-column: 1/-1; }
+
+  label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--blue); margin-bottom: 6px; letter-spacing: 0.03em; text-transform: uppercase; }
+  input[type=text], input[type=email], textarea, select { width: 100%; border: 1.5px solid var(--lgray); border-radius: 8px; padding: 10px 14px; font-family: 'DM Sans', sans-serif; font-size: 0.92rem; color: var(--text); background: var(--light); transition: border-color 0.2s, box-shadow 0.2s; outline: none; }
+  input[type=text]:focus, input[type=email]:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232,129,58,0.12); background: var(--white); }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+
+  .section-card { background: var(--white); border-radius: 12px; overflow: hidden; margin-bottom: 28px; box-shadow: 0 4px 24px rgba(0,0,0,0.18); }
+  .section-head { background: var(--navy); padding: 22px 28px; display: flex; align-items: flex-start; gap: 16px; border-left: 5px solid var(--accent); }
+  .section-num { background: var(--accent); color: var(--white); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 4px; white-space: nowrap; margin-top: 3px; }
+  .section-info h3 { font-family: 'DM Serif Display', serif; font-size: 1.25rem; color: var(--white); margin-bottom: 4px; }
+  .section-info p  { font-size: 0.8rem; color: #A8B8CC; font-style: italic; }
+  .section-time { margin-left: auto; background: rgba(232,129,58,0.18); color: var(--accent); font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 4px; white-space: nowrap; margin-top: 3px; }
+  .section-body { padding: 28px; }
+
+  .instruction { background: var(--light); border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 0.83rem; color: var(--gray); font-style: italic; margin-bottom: 24px; line-height: 1.6; }
+  .divider { border: none; border-top: 1px solid var(--lgray); margin: 24px 0; }
+
+  .q-label { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+  .q-num { background: var(--accent); color: var(--white); font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.04em; white-space: nowrap; }
+  .q-text { font-size: 0.95rem; font-weight: 600; color: var(--navy); line-height: 1.5; }
+  .q-block { margin-bottom: 28px; }
+  .q-block:last-child { margin-bottom: 0; }
+
+  .likert-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+  .likert-option { position: relative; }
+  .likert-option input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .likert-option label { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 6px; border: 1.5px solid var(--lgray); border-radius: 8px; cursor: pointer; transition: all 0.18s ease; font-size: 0.7rem; color: var(--gray); text-align: center; line-height: 1.3; text-transform: none; letter-spacing: 0; font-weight: 400; background: var(--light); }
+  .likert-val { font-size: 1.1rem; font-weight: 700; color: var(--blue); }
+  .likert-option input:checked + label { border-color: var(--accent); background: rgba(232,129,58,0.08); color: var(--accent); }
+  .likert-option input:checked + label .likert-val { color: var(--accent); }
+  .likert-option label:hover { border-color: var(--accent); background: rgba(232,129,58,0.05); }
+
+  .mcq-options { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .mcq-option { position: relative; }
+  .mcq-option input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .mcq-option label { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border: 1.5px solid var(--lgray); border-radius: 8px; cursor: pointer; transition: all 0.18s ease; font-size: 0.88rem; color: var(--text); background: var(--light); text-transform: none; letter-spacing: 0; font-weight: 400; line-height: 1.55; }
+  .mcq-letter { min-width: 24px; height: 24px; border-radius: 50%; background: var(--lgray); display: flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 700; color: var(--blue); flex-shrink: 0; margin-top: 1px; transition: all 0.18s; }
+  .mcq-option input:checked + label { border-color: var(--accent); background: rgba(232,129,58,0.07); }
+  .mcq-option input:checked + label .mcq-letter { background: var(--accent); color: var(--white); }
+  .mcq-option label:hover { border-color: var(--accent); background: rgba(232,129,58,0.04); }
+
+  .choice-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+  .choice-tile { position: relative; }
+  .choice-tile input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .choice-tile label { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border: 1.5px solid var(--lgray); border-radius: 8px; cursor: pointer; transition: all 0.18s; font-size: 0.85rem; color: var(--text); background: var(--light); text-transform: none; letter-spacing: 0; font-weight: 400; line-height: 1.4; }
+  .tile-letter { min-width: 26px; height: 26px; border-radius: 6px; background: var(--lgray); display: flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 700; color: var(--blue); flex-shrink: 0; transition: all 0.18s; }
+  .choice-tile input:checked + label { border-color: var(--accent); background: rgba(232,129,58,0.07); }
+  .choice-tile input:checked + label .tile-letter { background: var(--accent); color: var(--white); }
+  .choice-tile label:hover { border-color: var(--accent); }
+
+  .why-box { margin-top: 12px; }
+  .why-label { font-size: 0.75rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+
+  .submit-wrap { background: var(--white); border-radius: 12px; padding: 32px; box-shadow: 0 4px 24px rgba(0,0,0,0.18); text-align: center; }
+  .submit-note { font-size: 0.82rem; color: var(--gray); margin-bottom: 20px; line-height: 1.7; }
+  .submit-note strong { color: var(--navy); }
+  .btn-submit { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: var(--white); border: none; border-radius: 8px; padding: 14px 36px; font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s; letter-spacing: 0.01em; }
+  .btn-submit:hover { background: #D06A28; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(232,129,58,0.35); }
+  .btn-submit:active { transform: translateY(0); }
+  .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  #thankyou { display: none; min-height: 60vh; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 60px 24px; gap: 16px; }
+  #thankyou.visible { display: flex; }
+  .ty-icon { font-size: 3rem; margin-bottom: 8px; }
+  .ty-head { font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--white); }
+  .ty-sub  { color: #A8B8CC; font-size: 1rem; max-width: 460px; line-height: 1.7; }
+
+
+
+  @media (max-width: 600px) {
+    .site-header { padding: 18px 20px; }
+    .hero { padding: 40px 20px 36px; }
+    .canvas { padding: 0 16px 60px; }
+    .info-grid { grid-template-columns: 1fr; }
+    .choice-tiles { grid-template-columns: 1fr; }
+    .likert-scale { gap: 5px; }
+    .likert-option label { padding: 8px 3px; font-size: 0.62rem; }
+    .progress-bar { width: 130px; }
+    .section-head { flex-wrap: wrap; }
+    .section-time { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo"><span class="logo-name">ReadOn</span></div>
+  <div class="progress-wrap">
+    <span class="progress-label">Progress</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-tag">Intern Assessment</div>
+  <h1>Psychometric Assessment</h1>
+  <p>This is not a knowledge test. We want to understand how you think, what drives you, and whether your mindset fits a deep-research environment.</p>
+  <div class="meta-pills">
+    <div class="pill">&#9203; <span>30 min</span></div>
+    <div class="pill">&#128203; <span>5 Sections</span></div>
+    <div class="pill">&#128274; <span>Confidential</span></div>
+    <div class="pill">&#9997;&#65039; <span>No right/wrong answers in most sections</span></div>
+  </div>
+</div>
+
+<div class="canvas">
+<form id="assessmentForm" novalidate>
+
+  <div class="info-card">
+    <h2>Your Details</h2>
+    <div class="info-grid">
+      <div>
+        <label for="name">Full Name *</label>
+        <input type="text" id="name" name="name" placeholder="Your full name" required/>
+      </div>
+      <div>
+        <label for="email">Email Address *</label>
+        <input type="email" id="email" name="email" placeholder="your@email.com" required/>
+      </div>
+      <div class="full">
+        <label for="college">College / Institution</label>
+        <input type="text" id="college" name="college" placeholder="Where are you studying?"/>
+      </div>
+      <div class="full">
+        <label for="date">Today's Date</label>
+        <input type="text" id="date" name="date" placeholder="DD/MM/YYYY"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 1 -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-num">Section 1</span>
+      <div class="section-info">
+        <h3>Research Temperament &amp; Work Style</h3>
+        <p>Rate yourself honestly &mdash; there is no ideal score</p>
+      </div>
+      <span class="section-time">~8 min</span>
+    </div>
+    <div class="section-body">
+      <div class="instruction">Rate each statement from 1 (Strongly Disagree) to 5 (Strongly Agree). Answer based on how you actually behave, not how you&apos;d like to.</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:24px;text-align:center;">
+        <div style="font-size:0.7rem;color:var(--gray);line-height:1.3;"><strong style="color:var(--blue);font-size:1rem;">1</strong><br/>Strongly<br/>Disagree</div>
+        <div style="font-size:0.7rem;color:var(--gray);line-height:1.3;"><strong style="color:var(--blue);font-size:1rem;">2</strong><br/>Disagree</div>
+        <div style="font-size:0.7rem;color:var(--gray);line-height:1.3;"><strong style="color:var(--blue);font-size:1rem;">3</strong><br/>Neutral</div>
+        <div style="font-size:0.7rem;color:var(--gray);line-height:1.3;"><strong style="color:var(--blue);font-size:1rem;">4</strong><br/>Agree</div>
+        <div style="font-size:0.7rem;color:var(--gray);line-height:1.3;"><strong style="color:var(--blue);font-size:1rem;">5</strong><br/>Strongly<br/>Agree</div>
+      </div>
+      <div id="s1-questions"></div>
+      <hr class="divider"/>
+      <div class="q-block">
+        <div class="q-label">
+          <span class="q-num" style="background:var(--gray);">Optional</span>
+          <span class="q-text" style="font-weight:500;color:var(--gray);">Is there any statement above you would like to add context to?</span>
+        </div>
+        <textarea name="s1_optional_context" placeholder="e.g. 'For statement 10, I rated 3 because I find uncertainty energising in research but stressful in personal decisions...'" rows="3"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-num">Section 2</span>
+      <div class="section-info">
+        <h3>Analytical Thinking &amp; Bias Resistance</h3>
+        <p>Go with your first instinct &mdash; not what you think the right answer &ldquo;should&rdquo; be</p>
+      </div>
+      <span class="section-time">~8 min</span>
+    </div>
+    <div class="section-body">
+      <div class="instruction">Choose the single best option for each question.</div>
+      <div id="s2-questions"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-num">Section 3</span>
+      <div class="section-info">
+        <h3>Curiosity &amp; Depth Orientation</h3>
+        <p>We want to understand what genuinely interests you</p>
+      </div>
+      <span class="section-time">~5 min</span>
+    </div>
+    <div class="section-body">
+      <div class="instruction">Answer honestly. Vague answers tell us less than specific ones.</div>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">3.1</span><span class="q-text">Tell us about something &mdash; a company, industry, or topic &mdash; you researched deeply just because it interested you. What did you find?</span></div>
+        <textarea name="s3q1" placeholder="Be specific. Generic answers like 'I read about Reliance' are less helpful than telling us what you actually dug into and what you discovered..." rows="5"></textarea>
+      </div>
+      <hr class="divider"/>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">3.2</span><span class="q-text">Name one business you find genuinely fascinating and explain why in 2&ndash;3 sentences. (It does not have to be a listed company.)</span></div>
+        <textarea name="s3q2" placeholder="What specifically makes this business interesting to you?" rows="4"></textarea>
+      </div>
+      <hr class="divider"/>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">3.3</span><span class="q-text">What excites you more? Choose one.</span></div>
+        <div class="choice-tiles">
+          <div class="choice-tile"><input type="radio" name="s3q3" id="s3q3a" value="A"/><label for="s3q3a"><span class="tile-letter">A</span>Writing about businesses</label></div>
+          <div class="choice-tile"><input type="radio" name="s3q3" id="s3q3b" value="B"/><label for="s3q3b"><span class="tile-letter">B</span>Understanding how businesses work</label></div>
+          <div class="choice-tile"><input type="radio" name="s3q3" id="s3q3c" value="C"/><label for="s3q3c"><span class="tile-letter">C</span>Breaking news &amp; market events</label></div>
+          <div class="choice-tile"><input type="radio" name="s3q3" id="s3q3d" value="D"/><label for="s3q3d"><span class="tile-letter">D</span>Tracking macroeconomic trends</label></div>
+        </div>
+      </div>
+      <hr class="divider"/>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">3.4</span><span class="q-text">You have two free hours. You would rather:</span></div>
+        <div class="choice-tiles">
+          <div class="choice-tile"><input type="radio" name="s3q4" id="s3q4a" value="A"/><label for="s3q4a"><span class="tile-letter">A</span>Browse financial Twitter/X</label></div>
+          <div class="choice-tile"><input type="radio" name="s3q4" id="s3q4b" value="B"/><label for="s3q4b"><span class="tile-letter">B</span>Read a company&apos;s annual report</label></div>
+          <div class="choice-tile"><input type="radio" name="s3q4" id="s3q4c" value="C"/><label for="s3q4c"><span class="tile-letter">C</span>Watch a documentary on any industry</label></div>
+          <div class="choice-tile"><input type="radio" name="s3q4" id="s3q4d" value="D"/><label for="s3q4d"><span class="tile-letter">D</span>Listen to a founder or CEO podcast</label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-num">Section 4</span>
+      <div class="section-info">
+        <h3>Logical Reasoning</h3>
+        <p>Structured thinking, pattern recognition, drawing sound conclusions</p>
+      </div>
+      <span class="section-time">~7 min</span>
+    </div>
+    <div class="section-body">
+      <div class="instruction">Answer carefully. Open-ended questions require just a few clear lines &mdash; quality over quantity.</div>
+      <div id="s4-questions"></div>
+      <hr class="divider"/>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">4.5</span><span class="q-text">A company&apos;s revenue is growing, but its cash generation is declining. List three distinct explanations a researcher should investigate.</span></div>
+        <textarea name="s4q5" placeholder="1.&#10;2.&#10;3." rows="5"></textarea>
+      </div>
+      <hr class="divider"/>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">4.6</span><span class="q-text">You are comparing two companies in the same industry. Company A has been around for 30 years with stable, slow growth. Company B is 5 years old with rapid but volatile growth. List two research questions you would ask about each before drawing any conclusions.</span></div>
+        <textarea name="s4q6" placeholder="Company A:&#10;1.&#10;2.&#10;&#10;Company B:&#10;1.&#10;2." rows="7"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-num">Section 5</span>
+      <div class="section-info">
+        <h3>Role Fit Scenarios</h3>
+        <p>Choose the best response AND briefly explain your thinking</p>
+      </div>
+      <span class="section-time">~7 min</span>
+    </div>
+    <div class="section-body">
+      <div class="instruction">For each scenario, select your answer &mdash; then write one or two lines explaining why. The written reasoning matters as much as the choice.</div>
+      <div id="s5-questions"></div>
+    </div>
+  </div>
+
+  <div class="submit-wrap">
+    <p class="submit-note">By submitting, you confirm that these are your own honest answers.<br/><strong>ReadOn &middot; Confidential &mdash; For Interview Use Only</strong></p>
+    <button type="submit" class="btn-submit">
+      Submit Assessment
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg>
+    </button>
+    <div id="formError" style="color:#C0392B;font-size:0.82rem;margin-top:12px;display:none;">Please enter your name and email before submitting.</div>
+  </div>
+
+</form>
+
+<div id="thankyou">
+  <div class="ty-icon">&#9989;</div>
+  <div class="ty-head">Assessment Submitted</div>
+  <p class="ty-sub">Thank you for completing the ReadOn psychometric assessment. Your responses have been recorded and our team will review them. We&apos;ll be in touch soon.</p>
+</div>
+
+</div>
+
+<script>
+var LIKERT_LABELS = [[1,"Strongly Disagree"],[2,"Disagree"],[3,"Neutral"],[4,"Agree"],[5,"Strongly Agree"]];
+
+var S1_QUESTIONS = [
+  [1,"I enjoy working on problems that take hours \u2014 or even days \u2014 to fully understand."],
+  [2,"I feel satisfied when I uncover small details that others have missed."],
+  [3,"I can stay focused even when a task feels repetitive."],
+  [4,"I prefer doing one thing deeply over switching between many tasks quickly."],
+  [5,"I naturally create structure when dealing with messy or ambiguous information."],
+  [6,"I complete work to a high standard even when there is no external pressure."],
+  [7,"I double-check my work even when I am already confident in the output."],
+  [8,"I do not need constant encouragement or feedback to stay productive."],
+  [9,"I am comfortable forming and sharing a reasoned opinion with incomplete information."],
+  [10,"Uncertainty energises me more than it stresses me."],
+  [11,"I can hold multiple possibilities in mind without rushing to a conclusion."],
+  [12,"I often disagree with popular views when the evidence points elsewhere."],
+  [13,"I prefer reasoning from first principles over following consensus."],
+  [14,"I actively question narratives that seem obvious or widely accepted."]
+];
+
+var S2_QUESTIONS = [
+  {id:"s2q1",num:"2.1",correct:"B",q:"When reading an annual report, you mostly focus on:",opts:["The CEO\u2019s letter and vision section","The financial statements, footnotes, and disclosures","What recent news headlines have said about the company","Awards and accolades mentioned in the report"]},
+  {id:"s2q2",num:"2.2",correct:"B",q:"A company\u2019s revenue has grown 40% this year. Your first question is:",opts:["How much will it grow next year?","What drove the growth \u2014 and is it repeatable?","Which competitors did it take share from?","Did the management predict this correctly?"]},
+  {id:"s2q3",num:"2.3",correct:"B",q:"A company reports record profits. The first thing you ask is:",opts:["What are the long-term implications for the industry?","Is this performance sustainable \u2014 and what are the underlying drivers?","Why didn\u2019t analysts predict this?","What is the mood on financial social media?"]},
+  {id:"s2q4",num:"2.4",correct:"C",q:"In research, which of these is most dangerous?",opts:["Being slow to reach a conclusion","Being wrong about a company","Being confidently wrong \u2014 and not knowing it","Not having a strong opinion"]},
+  {id:"s2q5",num:"2.5",correct:"B",q:"New evidence directly contradicts a conclusion you reached. You:",opts:["Set it aside and stick with your original view","Re-examine your assumptions from scratch with fresh eyes","Feel defensive and look for flaws in the new evidence first","Assume the new evidence is incomplete until proven otherwise"]},
+  {id:"s2q6",num:"2.6",correct:"B",q:"You are researching a company that has been covered positively everywhere. You:",opts:["Treat the positive coverage as validation and proceed on that basis","Look harder for the risks and counterarguments everyone else may be glossing over","Focus your research on confirming the positive narrative","Wait to see how the story develops before forming a view"]},
+  {id:"s2q7",num:"2.7",correct:"B",q:"A business you are researching has grown revenue consistently for 8 years. What matters most next?",opts:["Whether that growth rate is accelerating","The quality of earnings \u2014 margins, cash conversion, and what is driving the growth","How the growth compares to the sector index","Whether management has guided for another year of growth"]},
+  {id:"s2q8",num:"2.8",correct:"B",q:"You come across two conflicting data points about a company\u2019s market share. You:",opts:["Use the one that supports your current view","Dig into the source methodology of both and determine which is more reliable","Average the two figures and use that","Ignore both and find a third source"]},
+  {id:"s2q9",num:"2.9",correct:"B",q:"Which of the following best describes good research?",opts:["A confident conclusion with a clear recommendation","A thorough analysis of facts, risks, and assumptions \u2014 even if the conclusion is uncertain","A comprehensive summary of what management said","A well-formatted document that covers all the key headlines"]},
+  {id:"s2q10",num:"2.10",correct:"B",q:"A well-known analyst has a strong view on a company you are researching. You:",opts:["Align your analysis with their view \u2014 they have more experience","Use their thesis as a starting point but stress-test every assumption independently","Ignore their view entirely to stay unbiased","Reach out to them to understand their reasoning before forming your own view"]}
+];
+
+var S4_MCQ = [
+  {id:"s4q1",num:"4.1",correct:"B",q:"All businesses with strong pricing power maintain healthy margins during inflation. Company X lost margin during the last inflationary period. What can you conclude?",opts:["Company X had strong pricing power but poor management","Company X did not have strong pricing power","Company X operates in a deflationary sector","Nothing \u2014 the two facts are unrelated"]},
+  {id:"s4q2",num:"4.2",correct:"B",q:"A company\u2019s revenue has grown every year for a decade. A colleague says: \u2018It has always grown, so it will keep growing.\u2019 What is wrong with this reasoning?",opts:["Past performance is never relevant to future analysis","The statement treats historical pattern as a guarantee without examining the underlying reasons","A decade of data is too short a sample to draw any conclusion","The statement is correct \u2014 sustained track records are the best predictor"]},
+  {id:"s4q3",num:"4.3",correct:"C",q:"Identify what comes next in this sequence: 1, 4, 9, 16, 25, ___",opts:["30","34","36","49"]},
+  {id:"s4q4",num:"4.4",correct:"B",q:"A research report argues: \u2018This sector always outperforms during rate cuts. Rates are being cut. Therefore this sector will outperform.\u2019 What type of reasoning error, if any, is present?",opts:["No error \u2014 this is valid deductive reasoning","The conclusion does not follow \u2014 \u2018always\u2019 is likely an overstatement, and correlation is not causation","The error is using macroeconomic data in sector analysis","The error is that rate cuts do not affect sectors equally"]}
+];
+
+var S5_SCENARIOS = [
+  {id:"s5q1",num:"5.1",correct:"B",q:"A company is getting heavy coverage across financial media. Everyone seems excited about its growth story. You:",opts:["Use the media coverage as a signal that the business is worth researching","Start from scratch with primary sources \u2014 annual reports, filings, industry data","Ask colleagues what they think before forming your own view","Assume the story is already fully understood and move to less-covered companies"]},
+  {id:"s5q2",num:"5.2",correct:"B",q:"You are assigned to research a company in a \u2018boring\u2019 manufacturing sector. Your reaction is to:",opts:["Struggle to stay motivated \u2014 it is hard to get excited about the business","Find what drives the economics and make it interesting \u2014 every business has a story","Request to cover a different, more exciting sector instead","Do the minimum required and move on"]},
+  {id:"s5q3",num:"5.3",correct:"B",q:"After submitting a research piece, you realise you made an error that changes a key conclusion. You:",opts:["Hope no one notices and move on","Flag it immediately, correct it, and explain the impact clearly","Blame time pressure \u2014 there is never enough time to check everything","Decide the error is minor enough not to matter"]},
+  {id:"s5q4",num:"5.4",correct:"B",q:"You personally love a company\u2019s product and find its story compelling. But the data tells a different story. You:",opts:["Let the strength of the narrative guide the research \u2014 numbers can lag a good story","Separate your personal view from the analysis and let the evidence lead","Avoid researching the company to protect your objectivity","Focus on the positive data and note the negatives briefly"]}
+];
+
+function renderLikert(container, questions) {
+  questions.forEach(function(item) {
+    var num = item[0]; var text = item[1];
+    var id = 's1q' + num;
+    var block = document.createElement('div');
+    block.className = 'q-block';
+    var opts = LIKERT_LABELS.map(function(litem) {
+      var val = litem[0]; var lbl = litem[1];
+      return '<div class="likert-option"><input type="radio" name="' + id + '" id="' + id + '_' + val + '" value="' + val + '"/><label for="' + id + '_' + val + '"><span class="likert-val">' + val + '</span>' + lbl + '</label></div>';
+    }).join('');
+    block.innerHTML = '<div class="q-label"><span class="q-num">1.' + num + '</span><span class="q-text">' + text + '</span></div><div class="likert-scale">' + opts + '</div>';
+    if (num < questions.length) block.innerHTML += '<hr class="divider"/>';
+    container.appendChild(block);
+  });
+}
+
+function renderMCQ(container, questions) {
+  questions.forEach(function(q, qi) {
+    var block = document.createElement('div');
+    block.className = 'q-block';
+    var opts = q.opts.map(function(opt, i) {
+      var letter = String.fromCharCode(65 + i);
+      return '<div class="mcq-option"><input type="radio" name="' + q.id + '" id="' + q.id + '_' + letter + '" value="' + letter + '"/><label for="' + q.id + '_' + letter + '"><span class="mcq-letter">' + letter + '</span>' + opt + '</label></div>';
+    }).join('');
+    block.innerHTML = '<div class="q-label"><span class="q-num">' + q.num + '</span><span class="q-text">' + q.q + '</span></div><div class="mcq-options">' + opts + '</div>';
+    if (qi < questions.length - 1) block.innerHTML += '<hr class="divider"/>';
+    container.appendChild(block);
+  });
+}
+
+function renderS5(container, scenarios) {
+  scenarios.forEach(function(q, qi) {
+    var block = document.createElement('div');
+    block.className = 'q-block';
+    var opts = q.opts.map(function(opt, i) {
+      var letter = String.fromCharCode(65 + i);
+      return '<div class="mcq-option"><input type="radio" name="' + q.id + '" id="' + q.id + '_' + letter + '" value="' + letter + '"/><label for="' + q.id + '_' + letter + '"><span class="mcq-letter">' + letter + '</span>' + opt + '</label></div>';
+    }).join('');
+    block.innerHTML = '<div class="q-label"><span class="q-num">' + q.num + '</span><span class="q-text">' + q.q + '</span></div><div class="mcq-options">' + opts + '</div><div class="why-box"><div class="why-label">Why did you choose this? (1\u20132 lines)</div><textarea name="' + q.id + '_why" placeholder="Explain your reasoning briefly..." rows="2"></textarea></div>';
+    if (qi < scenarios.length - 1) block.innerHTML += '<hr class="divider"/>';
+    container.appendChild(block);
+  });
+}
+
+renderLikert(document.getElementById('s1-questions'), S1_QUESTIONS);
+renderMCQ(document.getElementById('s2-questions'), S2_QUESTIONS);
+renderMCQ(document.getElementById('s4-questions'), S4_MCQ);
+renderS5(document.getElementById('s5-questions'), S5_SCENARIOS);
+
+var today = new Date();
+document.getElementById('date').value = String(today.getDate()).padStart(2,'0') + '/' + String(today.getMonth()+1).padStart(2,'0') + '/' + today.getFullYear();
+
+function updateProgress() {
+  var form = document.getElementById('assessmentForm');
+  var radioGroups = new Set();
+  form.querySelectorAll('input[type=radio]').forEach(function(r) { radioGroups.add(r.name); });
+  var answeredRadio = 0;
+  radioGroups.forEach(function(name) { if (form.querySelector('input[name="' + name + '"]:checked')) answeredRadio++; });
+  var textareas = form.querySelectorAll('textarea');
+  var answeredText = 0;
+  textareas.forEach(function(t) { if (t.value.trim().length > 0) answeredText++; });
+  var pct = Math.round(((answeredRadio + answeredText) / (radioGroups.size + textareas.length)) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+document.getElementById('assessmentForm').addEventListener('change', updateProgress);
+document.getElementById('assessmentForm').addEventListener('input', updateProgress);
+
+function collectAnswers() {
+  var form = document.getElementById('assessmentForm');
+  var data = {
+    meta: { submitted_at: new Date().toISOString(), candidate_name: form.name.value.trim(), candidate_email: form.email.value.trim(), college: form.college.value.trim(), date: form.date.value.trim() },
+    section1_temperament: {}, section2_analytical: {}, section3_curiosity: {}, section4_logical: {}, section5_rolefit: {}, score_summary: {}
+  };
+
+  S1_QUESTIONS.forEach(function(item) {
+    var name = 's1q' + item[0];
+    var checked = form.querySelector('input[name="' + name + '"]:checked');
+    data.section1_temperament[name] = checked ? parseInt(checked.value) : null;
+  });
+  data.section1_temperament.optional_context = form.s1_optional_context.value.trim();
+
+  S2_QUESTIONS.forEach(function(q) {
+    var checked = form.querySelector('input[name="' + q.id + '"]:checked');
+    var answer = checked ? checked.value : null;
+    data.section2_analytical[q.id] = { answer: answer, correct: q.correct, is_correct: answer === q.correct };
+  });
+
+  var s3q3el = form.querySelector('input[name="s3q3"]:checked');
+  var s3q4el = form.querySelector('input[name="s3q4"]:checked');
+  data.section3_curiosity = { s3q1: form.s3q1.value.trim(), s3q2: form.s3q2.value.trim(), s3q3: s3q3el ? s3q3el.value : null, s3q4: s3q4el ? s3q4el.value : null };
+
+  S4_MCQ.forEach(function(q) {
+    var checked = form.querySelector('input[name="' + q.id + '"]:checked');
+    var answer = checked ? checked.value : null;
+    data.section4_logical[q.id] = { answer: answer, correct: q.correct, is_correct: answer === q.correct };
+  });
+  data.section4_logical.s4q5 = form.s4q5.value.trim();
+  data.section4_logical.s4q6 = form.s4q6.value.trim();
+
+  S5_SCENARIOS.forEach(function(q) {
+    var checked = form.querySelector('input[name="' + q.id + '"]:checked');
+    var answer = checked ? checked.value : null;
+    var why = form.querySelector('textarea[name="' + q.id + '_why"]').value.trim();
+    data.section5_rolefit[q.id] = { answer: answer, correct: q.correct, is_correct: answer === q.correct, reasoning: why };
+  });
+
+  var s2c = S2_QUESTIONS.filter(function(q) { return data.section2_analytical[q.id].is_correct; }).length;
+  var s4c = S4_MCQ.filter(function(q) { return data.section4_logical[q.id].is_correct; }).length;
+  var s5c = S5_SCENARIOS.filter(function(q) { return data.section5_rolefit[q.id].is_correct; }).length;
+
+  function sv(n) { return data.section1_temperament['s1q' + n] || 0; }
+  function avg(ns) { return (ns.reduce(function(a,b){return a+sv(b);},0)/ns.length).toFixed(2); }
+
+  data.score_summary = {
+    s1_depth_focus_avg: avg([1,2,3,4,5]),
+    s1_self_direction_avg: avg([6,7,8]),
+    s1_intellectual_honesty_avg: avg([9,10,11,12,13,14]),
+    s1_overall_avg: avg([1,2,3,4,5,6,7,8,9,10,11,12,13,14]),
+    s2_mcq_score: s2c + '/' + S2_QUESTIONS.length,
+    s4_mcq_score: s4c + '/' + S4_MCQ.length,
+    s5_mcq_score: s5c + '/' + S5_SCENARIOS.length,
+    note: "Open-ended answers in S3, S4 (Q5-6), and S5 reasoning fields require manual evaluation."
+  };
+  return data;
+}
+
+document.getElementById('assessmentForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  var name  = document.getElementById('name').value.trim();
+  var email = document.getElementById('email').value.trim();
+  if (!name || !email) {
+    document.getElementById('formError').style.display = 'block';
+    document.getElementById('name').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  var data = collectAnswers();
+  var submitBtn = document.querySelector('.btn-submit');
+  submitBtn.textContent = 'Submitting\u2026';
+  submitBtn.disabled = true;
+
+  try {
+    var s2fmt = {};
+    Object.keys(data.section2_analytical).forEach(function(k) {
+      var v = data.section2_analytical[k];
+      s2fmt[k] = v.answer + ' (correct: ' + v.correct + ') \u2014 ' + (v.is_correct ? '\u2713' : '\u2717');
+    });
+    var s4fmt = {};
+    Object.keys(data.section4_logical).forEach(function(k) {
+      if (k.startsWith('s4q') && k !== 's4q5' && k !== 's4q6') {
+        var v = data.section4_logical[k];
+        s4fmt[k] = v.answer + ' (correct: ' + v.correct + ') \u2014 ' + (v.is_correct ? '\u2713' : '\u2717');
+      }
+    });
+
+    var payload = {
+      _subject: 'ReadOn Assessment \u2014 ' + name,
+      candidate_name: data.meta.candidate_name,
+      candidate_email: data.meta.candidate_email,
+      college: data.meta.college,
+      submitted_at: data.meta.submitted_at,
+      S1_depth_focus_avg: data.score_summary.s1_depth_focus_avg,
+      S1_self_direction_avg: data.score_summary.s1_self_direction_avg,
+      S1_intellectual_honesty_avg: data.score_summary.s1_intellectual_honesty_avg,
+      S1_overall_avg: data.score_summary.s1_overall_avg,
+      S1_raw_ratings: JSON.stringify(data.section1_temperament),
+      S1_optional_context: data.section1_temperament.optional_context || '',
+      S2_score: data.score_summary.s2_mcq_score,
+      S2_answers: JSON.stringify(s2fmt),
+      S3_Q1_deep_research: data.section3_curiosity.s3q1,
+      S3_Q2_fascinating_business: data.section3_curiosity.s3q2,
+      S3_Q3_excites_more: data.section3_curiosity.s3q3,
+      S3_Q4_free_hours: data.section3_curiosity.s3q4,
+      S4_MCQ_score: data.score_summary.s4_mcq_score,
+      S4_MCQ_answers: JSON.stringify(s4fmt),
+      S4_Q5_revenue_vs_cash: data.section4_logical.s4q5,
+      S4_Q6_company_comparison: data.section4_logical.s4q6,
+      S5_MCQ_score: data.score_summary.s5_mcq_score,
+      S5_Q1_answer: data.section5_rolefit.s5q1 ? data.section5_rolefit.s5q1.answer : null,
+      S5_Q1_reasoning: data.section5_rolefit.s5q1 ? data.section5_rolefit.s5q1.reasoning : null,
+      S5_Q2_answer: data.section5_rolefit.s5q2 ? data.section5_rolefit.s5q2.answer : null,
+      S5_Q2_reasoning: data.section5_rolefit.s5q2 ? data.section5_rolefit.s5q2.reasoning : null,
+      S5_Q3_answer: data.section5_rolefit.s5q3 ? data.section5_rolefit.s5q3.answer : null,
+      S5_Q3_reasoning: data.section5_rolefit.s5q3 ? data.section5_rolefit.s5q3.reasoning : null,
+      S5_Q4_answer: data.section5_rolefit.s5q4 ? data.section5_rolefit.s5q4.answer : null,
+      S5_Q4_reasoning: data.section5_rolefit.s5q4 ? data.section5_rolefit.s5q4.reasoning : null
+    };
+
+    var response = await fetch('https://formspree.io/f/xlgwpqlo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok) throw new Error('Formspree error');
+  } catch(err) {
+    console.warn('Formspree submission failed:', err);
+  }
+  document.getElementById('assessmentForm').style.display = 'none';
+  document.getElementById('thankyou').classList.add('visible');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+</script>
+</body>
+</html>
