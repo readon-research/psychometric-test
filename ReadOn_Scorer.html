@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ReadOn — Assessment Scorer</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy:  #0A1628;
+    --blue:  #1A3C6E;
+    --accent:#E8813A;
+    --light: #F4F7FC;
+    --white: #FFFFFF;
+    --gray:  #6B7280;
+    --lgray: #E2E8F2;
+    --text:  #1C2B3A;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--light);color:var(--text);min-height:100vh;}
+
+  /* Header */
+  .hdr{background:var(--navy);padding:18px 36px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--accent);}
+  .hdr-logo{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--white);}
+  .hdr-sub{font-size:0.72rem;color:var(--accent);font-weight:600;letter-spacing:.08em;text-transform:uppercase;}
+  .hdr-email{font-size:0.78rem;color:#A8B8CC;}
+
+  /* Input */
+  .wrap{max-width:800px;margin:50px auto;padding:0 20px 80px;}
+  .card{background:var(--white);border-radius:14px;padding:36px;box-shadow:0 4px 24px rgba(0,0,0,.07);margin-bottom:24px;}
+  .card h2{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--navy);margin-bottom:8px;}
+  .card p{color:var(--gray);font-size:.88rem;line-height:1.7;margin-bottom:20px;}
+
+  .steps{background:var(--light);border-left:3px solid var(--accent);padding:14px 18px;border-radius:0 8px 8px 0;font-size:.82rem;color:var(--gray);line-height:2;margin-bottom:20px;}
+  .steps strong{color:var(--navy);}
+
+  .field-label{font-size:.75rem;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;display:block;}
+  input[type=text]{width:100%;border:1.5px solid var(--lgray);border-radius:8px;padding:10px 14px;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--text);background:var(--light);outline:none;transition:border-color .2s;}
+  input[type=text]:focus{border-color:var(--accent);background:var(--white);}
+  textarea.ta{width:100%;border:1.5px solid var(--lgray);border-radius:10px;padding:14px;font-family:'DM Mono','Courier New',monospace;font-size:.78rem;color:var(--text);background:var(--light);outline:none;resize:vertical;line-height:1.7;transition:border-color .2s;}
+  textarea.ta:focus{border-color:var(--accent);background:var(--white);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .fgrp{margin-bottom:16px;}
+
+  .btn-go{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:var(--white);border:none;border-radius:8px;padding:14px 32px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:all .2s;margin-top:8px;}
+  .btn-go:hover{background:#D06A28;transform:translateY(-1px);box-shadow:0 6px 20px rgba(232,129,58,.3);}
+  .btn-go:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+  .err{color:#C0392B;font-size:.82rem;margin-top:10px;display:none;}
+
+  /* Report */
+  #report{display:none;max-width:900px;margin:0 auto;padding:30px 20px 80px;}
+  .btn-back{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--gray);border:1.5px solid var(--lgray);border-radius:8px;padding:9px 18px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;margin-bottom:22px;}
+  .btn-back:hover{border-color:var(--accent);color:var(--accent);}
+
+  /* Verdict banner */
+  .verdict-banner{background:var(--navy);border-radius:14px;padding:28px 32px;margin-bottom:24px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:20px;border-left:6px solid var(--accent);}
+  .vb-info h1{font-family:'DM Serif Display',serif;font-size:1.7rem;color:var(--white);margin-bottom:6px;}
+  .vb-meta{color:#A8B8CC;font-size:.84rem;line-height:1.9;}
+  .vb-badge{padding:12px 24px;border-radius:10px;font-size:.82rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center;min-width:140px;}
+  .v-strong{background:#1A5C38;color:#A8F0C0;}
+  .v-hire  {background:#1A3C6E;color:#A8CCFF;}
+  .v-hold  {background:#5C3A1A;color:#F0CCA8;}
+  .v-no    {background:#5C1A1A;color:#F0A8A8;}
+
+  /* Score grid */
+  .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+  .sc{background:var(--white);border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.05);text-align:center;}
+  .sc-lbl{font-size:.68rem;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+  .sc-val{font-family:'DM Serif Display',serif;font-size:2rem;color:var(--navy);line-height:1;margin-bottom:8px;}
+  .sc-bar{height:5px;background:var(--lgray);border-radius:3px;overflow:hidden;}
+  .sc-fill{height:100%;border-radius:3px;}
+  .bg-g{background:#22A85A;} .bg-a{background:#E8813A;} .bg-r{background:#D94040;}
+
+  /* Section cards */
+  .sec{background:var(--white);border-radius:12px;margin-bottom:18px;box-shadow:0 2px 12px rgba(0,0,0,.05);overflow:hidden;}
+  .sec-hd{background:var(--navy);padding:14px 22px;display:flex;align-items:center;gap:10px;}
+  .sec-tag{background:var(--accent);color:var(--white);font-size:.65rem;font-weight:700;padding:3px 9px;border-radius:4px;text-transform:uppercase;letter-spacing:.06em;}
+  .sec-ttl{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--white);}
+  .sec-pill{margin-left:auto;background:rgba(255,255,255,.12);color:var(--white);font-size:.78rem;font-weight:600;padding:3px 12px;border-radius:20px;white-space:nowrap;}
+  .sec-bd{padding:22px;}
+
+  /* Clusters */
+  .cl-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+  .cl-lbl{font-size:.78rem;color:var(--gray);font-weight:500;min-width:190px;}
+  .cl-bar{flex:1;height:7px;background:var(--lgray);border-radius:3px;overflow:hidden;}
+  .cl-fill{height:100%;border-radius:3px;}
+  .cl-val{font-size:.8rem;font-weight:700;color:var(--navy);min-width:32px;text-align:right;}
+
+  /* MCQ rows */
+  .mrow{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--lgray);font-size:.84rem;}
+  .mrow:last-child{border-bottom:none;}
+  .mnum{color:var(--gray);font-weight:600;min-width:34px;font-size:.78rem;}
+  .mq{flex:1;color:var(--gray);font-size:.78rem;line-height:1.4;margin-bottom:3px;}
+  .mans{font-weight:700;}
+  .ok{color:#1A8C4A;} .ng{color:#C0392B;}
+
+  /* Open Q */
+  .oq{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--lgray);}
+  .oq:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+  .oq-lbl{font-size:.7rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+  .oq-ans{font-size:.86rem;color:var(--text);line-height:1.7;background:var(--light);padding:12px 14px;border-radius:8px;border-left:3px solid var(--lgray);white-space:pre-wrap;}
+
+  /* AI analysis */
+  .ai-card{background:var(--white);border-radius:12px;margin-bottom:18px;box-shadow:0 2px 12px rgba(0,0,0,.05);overflow:hidden;}
+  .ai-hd{background:linear-gradient(135deg,#0A1628,#1A3C6E);padding:16px 24px;display:flex;align-items:center;gap:10px;}
+  .ai-ttl{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--white);}
+  .ai-bd{padding:26px;font-size:.9rem;line-height:1.85;color:var(--text);}
+  .ai-bd.loading{color:var(--gray);font-style:italic;}
+
+  .ai-section{margin-bottom:22px;}
+  .ai-section:last-child{margin-bottom:0;}
+  .ai-section-title{font-size:.72rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid var(--lgray);}
+  .ai-section-body{font-size:.9rem;line-height:1.85;color:var(--text);}
+  .ai-section-body p{margin-bottom:10px;}
+  .ai-section-body p:last-child{margin-bottom:0;}
+
+  .chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+  .chip{padding:5px 12px;border-radius:20px;font-size:.76rem;font-weight:600;}
+  .chip-g{background:#D4F5E3;color:#1A5C38;}
+  .chip-a{background:#FEF0E0;color:#8C4A10;}
+  .chip-r{background:#FDE8E8;color:#7A2020;}
+
+  @media(max-width:640px){
+    .sgrid{grid-template-columns:1fr 1fr;}
+    .row2{grid-template-columns:1fr;}
+    .hdr{padding:14px 18px;}
+    .cl-lbl{min-width:110px;font-size:.7rem;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <div class="hdr-logo">ReadOn</div>
+    <div class="hdr-sub">Assessment Scorer — Internal Only</div>
+  </div>
+  <div class="hdr-email">pratibha@readon.in</div>
+</div>
+
+<!-- ── Input Screen ── -->
+<div class="wrap" id="inputScreen">
+  <div class="card">
+    <h2>Score a Candidate</h2>
+    <p>Copy the text directly from the Formspree submission panel (just select all visible fields and paste below). The scorer will parse it, calculate scores, and generate a full personality and fit analysis.</p>
+
+    <div class="steps">
+      <strong>How to copy from Formspree:</strong><br/>
+      1. Open formspree.io → ReadOn Psychometric Test → Submissions<br/>
+      2. Click on a candidate's row to open their submission panel on the right<br/>
+      3. <strong>Select all the text in that right panel</strong> (click anywhere in it → Ctrl+A or Cmd+A) → Copy<br/>
+      4. Paste into the box below
+    </div>
+
+    <div class="row2">
+      <div class="fgrp">
+        <label class="field-label" for="cname">Candidate Name (if not in paste)</label>
+        <input type="text" id="cname" placeholder="e.g. Pratibha Jain"/>
+      </div>
+      <div class="fgrp">
+        <label class="field-label" for="cemail">Candidate Email (if not in paste)</label>
+        <input type="text" id="cemail" placeholder="e.g. candidate@gmail.com"/>
+      </div>
+    </div>
+
+    <div class="fgrp">
+      <label class="field-label" for="pasteArea">Formspree Submission Text *</label>
+      <textarea class="ta" id="pasteArea" rows="18" placeholder="Paste the full text from the Formspree submission panel here...
+
+It will look something like:
+
+Feb 23, 2026, 07:42
+S1_depth_focus_avg
+2.80
+S1_intellectual_honesty_avg
+3.17
+S1_optional_context
+S1_overall_avg
+3.14
+S1_raw_ratings
+{&quot;s1q1&quot;:2,&quot;s1q2&quot;:3,...}
+S1_self_direction_avg
+3.67
+S2_answers
+{&quot;s2q1&quot;:&quot;A (correct: B) — ✗&quot;...}
+..."></textarea>
+    </div>
+
+    <button class="btn-go" id="analyseBtn" onclick="run()">
+      Generate Analysis
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg>
+    </button>
+    <div class="err" id="errMsg"></div>
+  </div>
+</div>
+
+<!-- ── Report ── -->
+<div id="report">
+  <button class="btn-back" onclick="goBack()">← Score another candidate</button>
+  <div class="verdict-banner" id="rHeader"></div>
+  <div class="sgrid" id="rScoreGrid"></div>
+
+  <div class="sec">
+    <div class="sec-hd"><span class="sec-tag">Section 1</span><span class="sec-ttl">Research Temperament &amp; Work Style</span><span class="sec-pill" id="s1pill"></span></div>
+    <div class="sec-bd" id="s1bd"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><span class="sec-tag">Section 2</span><span class="sec-ttl">Analytical Thinking &amp; Bias Resistance</span><span class="sec-pill" id="s2pill"></span></div>
+    <div class="sec-bd" id="s2bd"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><span class="sec-tag">Section 3</span><span class="sec-ttl">Curiosity &amp; Depth Orientation</span><span class="sec-pill">Read carefully</span></div>
+    <div class="sec-bd" id="s3bd"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><span class="sec-tag">Section 4</span><span class="sec-ttl">Logical Reasoning</span><span class="sec-pill" id="s4pill"></span></div>
+    <div class="sec-bd" id="s4bd"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><span class="sec-tag">Section 5</span><span class="sec-ttl">Role Fit Scenarios</span><span class="sec-pill" id="s5pill"></span></div>
+    <div class="sec-bd" id="s5bd"></div>
+  </div>
+
+  <div class="ai-card">
+    <div class="ai-hd">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8813A" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+      <span class="ai-ttl">Deep Personality &amp; Fit Analysis</span>
+    </div>
+    <div class="ai-bd loading" id="aiBd">Generating analysis — this takes 15–20 seconds…</div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// Question metadata
+// ─────────────────────────────────────────────
+const S1_LABELS = [
+  [1,'I enjoy working on problems that take hours to understand.'],
+  [2,'I feel satisfied uncovering details others missed.'],
+  [3,'I can stay focused when tasks feel repetitive.'],
+  [4,'I prefer doing one thing deeply over switching quickly.'],
+  [5,'I naturally create structure with messy information.'],
+  [6,'I complete work to a high standard without external pressure.'],
+  [7,'I double-check even when already confident.'],
+  [8,'I do not need constant encouragement to stay productive.'],
+  [9,'I am comfortable forming opinions with incomplete info.'],
+  [10,'Uncertainty energises me more than it stresses me.'],
+  [11,'I can hold multiple possibilities without rushing to conclusions.'],
+  [12,'I often disagree with popular views when evidence points elsewhere.'],
+  [13,'I prefer reasoning from first principles over consensus.'],
+  [14,'I actively question narratives that seem obvious.'],
+];
+
+const S2_META = [
+  {id:'s2q1', num:'2.1', q:'When reading an annual report, you mostly focus on:', correct:'B'},
+  {id:'s2q2', num:'2.2', q:"A company's revenue has grown 40%. Your first question is:", correct:'B'},
+  {id:'s2q3', num:'2.3', q:'A company reports record profits. First thing you ask:', correct:'B'},
+  {id:'s2q4', num:'2.4', q:'In research, which of these is most dangerous?', correct:'C'},
+  {id:'s2q5', num:'2.5', q:'New evidence contradicts your conclusion. You:', correct:'B'},
+  {id:'s2q6', num:'2.6', q:'Researching a company covered positively everywhere. You:', correct:'B'},
+  {id:'s2q7', num:'2.7', q:'Business grew revenue 8 years straight. What matters most next?', correct:'B'},
+  {id:'s2q8', num:'2.8', q:'Two conflicting data points on market share. You:', correct:'B'},
+  {id:'s2q9', num:'2.9', q:'Which best describes good research?', correct:'B'},
+  {id:'s2q10', num:'2.10', q:'Well-known analyst has a strong view. You:', correct:'B'},
+];
+const S4_META = [
+  {id:'s4q1', num:'4.1', q:'Company X lost margin during inflation. What can you conclude?', correct:'B'},
+  {id:'s4q2', num:'4.2', q:"Colleague: 'always grown so will keep growing.' What's wrong?", correct:'B'},
+  {id:'s4q3', num:'4.3', q:'Next in sequence: 1, 4, 9, 16, 25, ___', correct:'C'},
+  {id:'s4q4', num:'4.4', q:"'Sector always outperforms in rate cuts' — reasoning error?", correct:'B'},
+];
+const S5_META = [
+  {id:'s5q1', num:'5.1', q:'Company getting heavy media coverage. You:', correct:'B'},
+  {id:'s5q2', num:'5.2', q:"Assigned 'boring' manufacturing company. You:", correct:'B'},
+  {id:'s5q3', num:'5.3', q:'Realise you made an error after submitting. You:', correct:'B'},
+  {id:'s5q4', num:'5.4', q:'Love the product but data says otherwise. You:', correct:'B'},
+];
+
+const S3_CHOICE_LABELS = {
+  s3q3: {A:'Writing about businesses', B:'Understanding how businesses work', C:'Breaking news & market events', D:'Tracking macroeconomic trends'},
+  s3q4: {A:'Browse financial Twitter/X', B:"Read a company's annual report", C:'Watch a documentary on any industry', D:'Listen to a founder or CEO podcast'},
+};
+
+// ─────────────────────────────────────────────
+// Parse plain text from Formspree panel
+// ─────────────────────────────────────────────
+function parseFormspreeText(raw) {
+  const d = {};
+
+  // Extract key-value pairs: lines alternate label / value in Formspree UI
+  // Strategy: split by newlines, find known keys, grab next non-empty line as value
+  const lines = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+
+  const KNOWN_KEYS = [
+    'candidate_name','candidate_email','college','submitted_at',
+    'S1_depth_focus_avg','S1_self_direction_avg','S1_intellectual_honesty_avg','S1_overall_avg',
+    'S1_raw_ratings','S1_optional_context',
+    'S2_score','S2_answers',
+    'S3_Q1_deep_research','S3_Q2_fascinating_business','S3_Q3_excites_more','S3_Q4_free_hours',
+    'S4_MCQ_score','S4_MCQ_answers','S4_Q5_revenue_vs_cash','S4_Q6_company_comparison',
+    'S5_MCQ_score',
+    'S5_Q1_answer','S5_Q1_reasoning',
+    'S5_Q2_answer','S5_Q2_reasoning',
+    'S5_Q3_answer','S5_Q3_reasoning',
+    'S5_Q4_answer','S5_Q4_reasoning',
+  ];
+
+  // Build a lowercased lookup
+  const keySet = new Set(KNOWN_KEYS.map(k => k.toLowerCase()));
+
+  for (let i = 0; i < lines.length; i++) {
+    const lLow = lines[i].toLowerCase().replace(/[_\s]/g,'');
+    // Try to match known key (flexible — ignore underscores/spaces/case)
+    for (const key of KNOWN_KEYS) {
+      const kLow = key.toLowerCase().replace(/_/g,'');
+      if (lLow === kLow) {
+        // Value is next non-empty line(s) until another key is hit
+        let val = '';
+        let j = i + 1;
+        while (j < lines.length) {
+          const nextLow = lines[j].toLowerCase().replace(/[_\s]/g,'');
+          const isKey = KNOWN_KEYS.some(k2 => k2.toLowerCase().replace(/_/g,'') === nextLow);
+          if (isKey) break;
+          val += (val ? '\n' : '') + lines[j];
+          j++;
+        }
+        d[key] = val.trim();
+        break;
+      }
+    }
+  }
+
+  // Parse S1 raw ratings JSON
+  if (d['S1_raw_ratings']) {
+    try {
+      // Handle HTML entities
+      let rJson = d['S1_raw_ratings'].replace(/&quot;/g,'"').replace(/&#34;/g,'"');
+      d._ratings = JSON.parse(rJson);
+    } catch(e) {
+      // Try to extract individual values with regex
+      d._ratings = {};
+      for (let i = 1; i <= 14; i++) {
+        const m = d['S1_raw_ratings'].match(new RegExp('"s1q' + i + '"\\s*:\\s*(\\d)'));
+        if (m) d._ratings['s1q'+i] = parseInt(m[1]);
+      }
+    }
+  }
+
+  // Parse S2 answers
+  if (d['S2_answers']) {
+    try {
+      let aJson = d['S2_answers'].replace(/&quot;/g,'"').replace(/&#34;/g,'"');
+      d._s2answers = JSON.parse(aJson);
+    } catch(e) { d._s2answers = {}; }
+  }
+
+  // Parse S4 MCQ answers
+  if (d['S4_MCQ_answers']) {
+    try {
+      let aJson = d['S4_MCQ_answers'].replace(/&quot;/g,'"').replace(/&#34;/g,'"');
+      d._s4answers = JSON.parse(aJson);
+    } catch(e) { d._s4answers = {}; }
+  }
+
+  return d;
+}
+
+// ─────────────────────────────────────────────
+// Score helpers
+// ─────────────────────────────────────────────
+function parseMCQScore(str) {
+  if (!str) return {correct:0,total:0};
+  const m = String(str).match(/(\d+)\/(\d+)/);
+  return m ? {correct:parseInt(m[1]),total:parseInt(m[2])} : {correct:0,total:0};
+}
+
+function extractMCQResults(answersObj, meta) {
+  return meta.map(q => {
+    const entry = (answersObj || {})[q.id] || '';
+    const mA = entry.match(/^([A-D])/);
+    const answer = mA ? mA[1] : '?';
+    const is_correct = answer === q.correct;
+    return {...q, answer, is_correct};
+  });
+}
+
+function barCol(pct) { return pct >= 70 ? 'bg-g' : pct >= 45 ? 'bg-a' : 'bg-r'; }
+function clrFill(pct) { return pct >= 70 ? '#22A85A' : pct >= 45 ? '#E8813A' : '#D94040'; }
+function verdictInfo(pct) {
+  if (pct >= 80) return ['v-strong','Strong Hire'];
+  if (pct >= 62) return ['v-hire','Hire'];
+  if (pct >= 45) return ['v-hold','Hold'];
+  return ['v-no','Do Not Proceed'];
+}
+
+function s1avg(ratings, keys) {
+  const vals = keys.map(k => parseFloat(ratings['s1q'+k]) || 0);
+  return vals.reduce((a,b) => a+b, 0) / vals.length;
+}
+
+// ─────────────────────────────────────────────
+// Render functions
+// ─────────────────────────────────────────────
+function renderHeader(name, email, college, overallPct) {
+  const [vCls, vLbl] = verdictInfo(overallPct);
+  document.getElementById('rHeader').innerHTML = `
+    <div class="vb-info">
+      <h1>${name || 'Candidate'}</h1>
+      <div class="vb-meta">
+        ${email ? '📧 ' + email + '<br/>' : ''}
+        ${college ? '🎓 ' + college + '<br/>' : ''}
+      </div>
+    </div>
+    <div class="vb-badge ${vCls}">${vLbl}<br/><span style="font-size:1.5rem;font-weight:800;letter-spacing:-1px;">${overallPct}%</span></div>
+  `;
+}
+
+function renderScoreGrid(s1Ovr, s1Dep, s1SDir, s1IH, s2, s4, s5) {
+  const cards = [
+    {lbl:'Temperament (S1)', val:s1Ovr.toFixed(2)+'/5', pct:Math.round(s1Ovr/5*100)},
+    {lbl:'Analytical MCQ (S2)', val:s2.correct+'/'+s2.total, pct:s2.total?Math.round(s2.correct/s2.total*100):0},
+    {lbl:'Logical MCQ (S4)', val:s4.correct+'/'+s4.total, pct:s4.total?Math.round(s4.correct/s4.total*100):0},
+    {lbl:'Role Fit (S5)', val:s5.correct+'/'+s5.total, pct:s5.total?Math.round(s5.correct/s5.total*100):0},
+    {lbl:'Depth & Focus', val:s1Dep.toFixed(2)+'/5', pct:Math.round(s1Dep/5*100)},
+    {lbl:'Intellectual Honesty', val:s1IH.toFixed(2)+'/5', pct:Math.round(s1IH/5*100)},
+  ];
+  document.getElementById('rScoreGrid').innerHTML = cards.map(c => `
+    <div class="sc">
+      <div class="sc-lbl">${c.lbl}</div>
+      <div class="sc-val">${c.val}</div>
+      <div class="sc-bar"><div class="sc-fill ${barCol(c.pct)}" style="width:${c.pct}%"></div></div>
+    </div>`).join('');
+}
+
+function renderS1(ratings, s1Dep, s1SDir, s1IH, s1Ovr) {
+  document.getElementById('s1pill').textContent = 'Avg ' + s1Ovr.toFixed(2) + ' / 5';
+  const clusters = [
+    {lbl:'Depth & Focus (Q1–5)', avg:s1Dep},
+    {lbl:'Self-Direction (Q6–8)', avg:s1SDir},
+    {lbl:'Intellectual Honesty (Q9–14)', avg:s1IH},
+  ];
+  let html = '<div style="margin-bottom:18px;">';
+  clusters.forEach(c => {
+    const pct = Math.round(c.avg/5*100);
+    html += `<div class="cl-row">
+      <div class="cl-lbl">${c.lbl}</div>
+      <div class="cl-bar"><div class="cl-fill" style="width:${pct}%;background:${clrFill(pct)};height:100%;border-radius:3px;"></div></div>
+      <div class="cl-val">${c.avg.toFixed(2)}</div>
+    </div>`;
+  });
+  html += '</div><hr style="border:none;border-top:1px solid var(--lgray);margin-bottom:14px;"/>';
+  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">';
+  S1_LABELS.forEach(([n, lbl]) => {
+    const v = ratings['s1q'+n];
+    const col = v >= 4 ? '#1A8C4A' : v == 3 ? '#E8813A' : v ? '#C0392B' : '#aaa';
+    html += `<div style="display:flex;align-items:flex-start;gap:8px;padding:7px;background:var(--light);border-radius:6px;">
+      <span style="font-weight:800;color:${col};min-width:14px;font-size:.95rem;">${v || '–'}</span>
+      <span style="font-size:.75rem;color:var(--text);line-height:1.4;">${lbl}</span>
+    </div>`;
+  });
+  html += '</div>';
+  if (ratings.optional_context) {
+    html += `<div style="margin-top:14px;"><div class="oq-lbl">Optional context</div><div class="oq-ans">${ratings.optional_context}</div></div>`;
+  }
+  document.getElementById('s1bd').innerHTML = html;
+}
+
+function renderMCQSection(bdId, pillId, results, label) {
+  document.getElementById(pillId).textContent = label;
+  document.getElementById(bdId).innerHTML = results.map(r => `
+    <div class="mrow">
+      <span class="mnum">${r.num}</span>
+      <div style="flex:1">
+        <div class="mq">${r.q}</div>
+        <span class="mans ${r.is_correct ? 'ok' : 'ng'}">
+          ${r.is_correct ? '✓' : '✗'} Answered ${r.answer}${!r.is_correct ? ' — correct: '+r.correct : ''}
+        </span>
+      </div>
+    </div>`).join('');
+}
+
+function renderS3(d) {
+  const qs = [
+    {lbl:'3.1 — Deep research example', val: d['S3_Q1_deep_research']},
+    {lbl:'3.2 — Fascinating business', val: d['S3_Q2_fascinating_business']},
+    {lbl:'3.3 — What excites more', val: d['S3_Q3_excites_more'], choices: S3_CHOICE_LABELS.s3q3},
+    {lbl:'3.4 — Free hours choice', val: d['S3_Q4_free_hours'], choices: S3_CHOICE_LABELS.s3q4},
+  ];
+  document.getElementById('s3bd').innerHTML = qs.map(q => {
+    let display = q.val || '(not answered)';
+    if (q.choices && q.val && q.choices[q.val]) display = q.val + ' — ' + q.choices[q.val];
+    return `<div class="oq"><div class="oq-lbl">${q.lbl}</div><div class="oq-ans">${display}</div></div>`;
+  }).join('');
+}
+
+function renderS4Open(d) {
+  const existing = document.getElementById('s4bd').innerHTML;
+  document.getElementById('s4bd').innerHTML = existing + `
+    <hr style="border:none;border-top:1px solid var(--lgray);margin:14px 0;"/>
+    <div class="oq"><div class="oq-lbl">4.5 — Revenue growing but cash declining: 3 explanations</div><div class="oq-ans">${d['S4_Q5_revenue_vs_cash'] || '(not answered)'}</div></div>
+    <div class="oq"><div class="oq-lbl">4.6 — Research questions: Company A vs Company B</div><div class="oq-ans">${d['S4_Q6_company_comparison'] || '(not answered)'}</div></div>`;
+}
+
+function renderS5(d, s5Results) {
+  const correct = s5Results.filter(r => r.is_correct).length;
+  document.getElementById('s5pill').textContent = correct + '/' + s5Results.length + ' correct';
+  document.getElementById('s5bd').innerHTML = s5Results.map(r => {
+    const reasonKey = 'S5_' + r.id.replace('s5q','Q') + '_reasoning';
+    const reason = d[reasonKey] || d[r.id+'_reasoning'] || '(no reasoning given)';
+    return `<div class="oq">
+      <div class="oq-lbl">${r.num} — ${r.is_correct ? '✓ Correct' : '✗ Incorrect (correct: '+r.correct+')'}</div>
+      <div style="font-size:.8rem;color:var(--gray);margin-bottom:6px;">${r.q}</div>
+      <div class="oq-ans"><strong>Chose:</strong> ${r.answer || '?'}<br/><strong>Reasoning:</strong> ${reason}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────
+// AI Analysis
+// ─────────────────────────────────────────────
+async function generateAnalysis(d, scores, s2Results, s4Results, s5Results) {
+  const el = document.getElementById('aiBd');
+
+  const ratings = d._ratings || {};
+  const s1RatingsStr = S1_LABELS.map(([n,lbl]) => `Q${n} (${lbl}): ${ratings['s1q'+n] || '?'}`).join('\n');
+
+  const s2Wrong = s2Results.filter(r => !r.is_correct).map(r => r.num).join(', ') || 'None';
+  const s4Wrong = s4Results.filter(r => !r.is_correct).map(r => r.num).join(', ') || 'None';
+  const s5Wrong = s5Results.filter(r => !r.is_correct).map(r => r.num).join(', ') || 'None';
+
+  const s5Detail = s5Results.map(r => {
+    const rKey = 'S5_' + r.id.replace('s5q','Q') + '_reasoning';
+    const reason = d[rKey] || '(none)';
+    return `${r.num}: Chose ${r.answer || '?'} (${r.is_correct ? 'correct' : 'WRONG — correct='+r.correct}) | Reasoning: "${reason}"`;
+  }).join('\n');
+
+  const prompt = `You are a senior talent evaluator at ReadOn, a deep equity research company. You are assessing a candidate for an Equity Research Analyst Intern role. ReadOn is NOT a trading or tips company — it produces long-form research content (YouTube, Zerodha Hindi). The role requires intellectual depth, curiosity, objectivity, patience with slow research, and a researcher's mindset — NOT financial modelling or stock-picking skills.
+
+CANDIDATE: ${scores.name} | ${scores.college || 'College not provided'}
+
+── SECTION 1: TEMPERAMENT RATINGS (1–5 scale) ──
+${s1RatingsStr}
+
+Cluster averages:
+- Depth & Focus (Q1–5): ${scores.s1Dep.toFixed(2)}/5
+- Self-Direction (Q6–8): ${scores.s1SDir.toFixed(2)}/5
+- Intellectual Honesty (Q9–14): ${scores.s1IH.toFixed(2)}/5
+- Overall S1: ${scores.s1Ovr.toFixed(2)}/5
+
+── SECTION 2: ANALYTICAL MCQ ──
+Score: ${scores.s2.correct}/${scores.s2.total}
+Wrong questions: ${s2Wrong}
+
+── SECTION 3: OPEN-ENDED CURIOSITY ──
+Deep research example: ${d['S3_Q1_deep_research'] || '(blank)'}
+Fascinating business: ${d['S3_Q2_fascinating_business'] || '(blank)'}
+What excites more: ${d['S3_Q3_excites_more'] || '?'} (A=Writing about businesses, B=Understanding how businesses work, C=Breaking news, D=Macro trends)
+Free hours choice: ${d['S3_Q4_free_hours'] || '?'} (A=Twitter/X, B=Annual report, C=Documentary, D=Founder podcast)
+
+── SECTION 4: LOGICAL REASONING ──
+MCQ score: ${scores.s4.correct}/${scores.s4.total}
+Wrong questions: ${s4Wrong}
+Revenue vs cash open answer: ${d['S4_Q5_revenue_vs_cash'] || '(blank)'}
+Company A vs B comparison: ${d['S4_Q6_company_comparison'] || '(blank)'}
+
+── SECTION 5: ROLE FIT SCENARIOS ──
+Score: ${scores.s5.correct}/${scores.s5.total}
+Wrong questions: ${s5Wrong}
+${s5Detail}
+
+── OVERALL WEIGHTED SCORE ──
+${scores.overall}% (S1: 30%, S2: 30%, S4: 20%, S5: 20%)
+
+─────────────────────────────────────────────────
+Please produce a detailed hiring analysis with EXACTLY these 7 sections. Be specific — reference actual scores, answers, and ratings throughout. Do not be generic.
+
+1. PERSONALITY PROFILE
+Write 3–4 sentences describing what kind of person this candidate appears to be based on the data — their cognitive style, emotional approach to work, how they handle ambiguity, and what drives them. Ground this in specific S1 ratings and open-ended answers.
+
+2. WHAT THEY WOULD EXCEL AT
+List 3–4 specific things this candidate would be genuinely good at in a research environment. Be specific — e.g. "first-pass screening of companies" or "writing clear summaries of businesses they find interesting." Reference their actual data.
+
+3. WHAT THEY WOULD STRUGGLE WITH
+List 2–3 honest areas where this candidate may underperform or find the role frustrating. Be direct but fair.
+
+4. RED FLAGS (if any)
+Note any answers, patterns, or score combinations that concern you — e.g. low intellectual honesty scores combined with choosing B on S3Q3 (suggests they want to write but not necessarily think), or vague open-ended answers, or wrong answers on S5 that suggest poor judgment. If there are no red flags, say so.
+
+5. OPEN-ENDED ANSWER QUALITY
+Evaluate the depth and specificity of their written answers (S3 Q1/Q2, S4 Q5/Q6, S5 reasoning). Are they thinking like a researcher or giving surface-level answers? Are the S4 analytical answers rigorous or generic?
+
+6. ROLE FIT VERDICT
+A 2–3 sentence summary of whether this person fits the ReadOn internship. Consider whether their temperament, curiosity style, and judgment align with doing slow, deep, non-tip research.
+
+7. HIRING RECOMMENDATION
+One of: Strong Hire / Hire / Hold / Do Not Proceed
+One sentence justification.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        messages: [{role:'user', content: prompt}]
+      })
+    });
+    const data = await res.json();
+    const text = (data.content || []).map(b => b.text || '').join('');
+    if (!text) throw new Error('Empty');
+
+    // Parse into sections
+    const sectionTitles = [
+      'PERSONALITY PROFILE',
+      'WHAT THEY WOULD EXCEL AT',
+      'WHAT THEY WOULD STRUGGLE WITH',
+      'RED FLAGS',
+      'OPEN-ENDED ANSWER QUALITY',
+      'ROLE FIT VERDICT',
+      'HIRING RECOMMENDATION',
+    ];
+
+    el.classList.remove('loading');
+
+    // Split by numbered section headers
+    let html = '';
+    const parts = text.split(/\n(?=\d+\.\s+[A-Z])/);
+    parts.forEach(part => {
+      const titleMatch = part.match(/^\d+\.\s+(.+?)\n/);
+      if (titleMatch) {
+        const title = titleMatch[1].replace(/\*\*/g,'').trim();
+        const body = part.slice(titleMatch[0].length).trim()
+          .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+          .replace(/^[-•]\s*/gm, '')
+          .split(/\n+/).filter(l=>l.trim()).map(l => `<p>${l}</p>`).join('');
+        html += `<div class="ai-section">
+          <div class="ai-section-title">${title}</div>
+          <div class="ai-section-body">${body}</div>
+        </div>`;
+      } else if (part.trim()) {
+        const body = part.trim()
+          .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+          .split(/\n+/).filter(l=>l.trim()).map(l=>`<p>${l}</p>`).join('');
+        html += `<div class="ai-section"><div class="ai-section-body">${body}</div></div>`;
+      }
+    });
+
+    el.innerHTML = html || `<p>${text.replace(/\n/g,'<br/>')}</p>`;
+
+  } catch(err) {
+    el.classList.remove('loading');
+    el.innerHTML = `<p style="color:var(--gray);font-style:italic;">AI analysis unavailable. Review the scores and answers above to form your assessment.<br/><small>${err.message}</small></p>`;
+  }
+}
+
+// ─────────────────────────────────────────────
+// Main entry point
+// ─────────────────────────────────────────────
+function run() {
+  const raw = document.getElementById('pasteArea').value.trim();
+  const errEl = document.getElementById('errMsg');
+  errEl.style.display = 'none';
+
+  if (!raw) { errEl.textContent = 'Please paste the submission text first.'; errEl.style.display = 'block'; return; }
+
+  let d;
+  try { d = parseFormspreeText(raw); }
+  catch(e) { errEl.textContent = 'Could not parse the text. Make sure you copied from the Formspree panel.'; errEl.style.display = 'block'; return; }
+
+  // Override name/email if manually entered
+  const manualName  = document.getElementById('cname').value.trim();
+  const manualEmail = document.getElementById('cemail').value.trim();
+  if (manualName)  d['candidate_name']  = manualName;
+  if (manualEmail) d['candidate_email'] = manualEmail;
+
+  const ratings = d._ratings || {};
+
+  // Scores
+  const s1Dep = s1avg(ratings,[1,2,3,4,5]);
+  const s1SDir = s1avg(ratings,[6,7,8]);
+  const s1IH  = s1avg(ratings,[9,10,11,12,13,14]);
+  const s1Ovr = s1avg(ratings,[1,2,3,4,5,6,7,8,9,10,11,12,13,14]);
+
+  // Try to get pre-computed avgs from Formspree if ratings not parsed
+  const s1OvrFinal = s1Ovr > 0 ? s1Ovr : parseFloat(d['S1_overall_avg']) || 0;
+  const s1DepFinal = s1Dep > 0 ? s1Dep : parseFloat(d['S1_depth_focus_avg']) || 0;
+  const s1SDirFinal = s1SDir > 0 ? s1SDir : parseFloat(d['S1_self_direction_avg']) || 0;
+  const s1IHFinal  = s1IH > 0 ? s1IH : parseFloat(d['S1_intellectual_honesty_avg']) || 0;
+
+  const s2 = parseMCQScore(d['S2_score']);
+  const s4 = parseMCQScore(d['S4_MCQ_score']);
+  const s5 = parseMCQScore(d['S5_MCQ_score']);
+
+  const s2Pct = s2.total ? Math.round(s2.correct/s2.total*100) : 0;
+  const s4Pct = s4.total ? Math.round(s4.correct/s4.total*100) : 0;
+  const s5Pct = s5.total ? Math.round(s5.correct/s5.total*100) : 0;
+  const s1Pct = Math.round(s1OvrFinal/5*100);
+  const overall = Math.round(s1Pct*0.30 + s2Pct*0.30 + s4Pct*0.20 + s5Pct*0.20);
+
+  const s2Results = extractMCQResults(d._s2answers, S2_META);
+  const s4Results = extractMCQResults(d._s4answers, S4_META);
+
+  // S5 — extract from individual fields
+  const s5Results = S5_META.map(q => {
+    const ansKey = 'S5_' + q.id.replace('s5q','Q') + '_answer';
+    const answer = d[ansKey] || d[q.id+'_answer'] || '?';
+    return {...q, answer, is_correct: answer === q.correct};
+  });
+
+  const scores = {
+    name: d['candidate_name'] || 'Candidate',
+    college: d['college'] || '',
+    s1Ovr: s1OvrFinal, s1Dep: s1DepFinal, s1SDir: s1SDirFinal, s1IH: s1IHFinal,
+    s2, s4, s5, overall
+  };
+
+  // Show report
+  document.getElementById('inputScreen').style.display = 'none';
+  document.getElementById('report').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+
+  // Render all sections
+  renderHeader(scores.name, d['candidate_email'], scores.college, overall);
+  renderScoreGrid(s1OvrFinal, s1DepFinal, s1SDirFinal, s1IHFinal, s2, s4, s5);
+
+  // Use precomputed ratings from Formspree avgs if raw ratings not available
+  const ratingsForRender = Object.keys(ratings).length > 0 ? ratings : {
+    optional_context: d['S1_optional_context'] || ''
+  };
+  renderS1(ratingsForRender, s1DepFinal, s1SDirFinal, s1IHFinal, s1OvrFinal);
+  renderMCQSection('s2bd','s2pill', s2Results, s2.correct+'/'+s2.total+' correct');
+  renderS3(d);
+  renderMCQSection('s4bd','s4pill', s4Results, s4.correct+'/'+s4.total+' correct');
+  renderS4Open(d);
+  renderS5(d, s5Results);
+
+  generateAnalysis(d, scores, s2Results, s4Results, s5Results);
+}
+
+function goBack() {
+  document.getElementById('report').style.display = 'none';
+  document.getElementById('inputScreen').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
